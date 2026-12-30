@@ -55,8 +55,14 @@ class PostParser:
         self.players = players
         for quote in post.bodySoup.findAll('div', 'quote well'):
             quote.extract()
-        for bold in post.bodySoup.findAll(['b', 'strong']):
-            post_content = ''.join(str(bold.get_text()))
+        bold_tags = ['b', 'strong']
+        for bold in post.bodySoup.findAll(bold_tags):
+            post_content = bold.get_text()
+            # A redundant wrapper exposes the same command as its parent.
+            # Keep distinct nested text and independent sibling votes.
+            parent = bold.find_parent(bold_tags)
+            if parent is not None and parent.get_text().strip() == post_content.strip():
+                continue
             for line in post_content.splitlines():
                 self.search_line_for_actions(post, line)
 
